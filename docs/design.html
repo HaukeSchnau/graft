@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Effect UI on React Native</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: var(--font-sans); color: var(--foreground); line-height: 1.5; font-size: 14px; }
+  h1 { font-size: 22px; line-height: 1.25; margin: 0 0 6px; letter-spacing: -0.01em; }
+  h2 { font-size: 16px; margin: 36px 0 4px; letter-spacing: -0.005em; }
+  h3 { font-size: 14px; margin: 0 0 6px; }
+  p { margin: 6px 0; }
+  .lede { color: var(--muted-foreground); margin: 0 0 4px; }
+  .sub { color: var(--muted-foreground); font-size: 13px; margin: 0 0 12px; }
+  code, .mono { font-family: var(--font-mono); font-size: 12.5px; }
+  code { background: var(--code-background); padding: 1px 5px; border-radius: 5px; }
+  a { color: var(--primary); }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+  .card { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; background: var(--card); }
+  .chip { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); margin-right: 4px; white-space: nowrap; }
+  .chip.ok { color: var(--success); border-color: color-mix(in oklab, var(--success) 45%, transparent); }
+  .chip.warn { color: var(--warning); border-color: color-mix(in oklab, var(--warning) 45%, transparent); }
+  .chip.bad { color: var(--destructive); border-color: color-mix(in oklab, var(--destructive) 45%, transparent); }
+  .chip.info { color: var(--info); border-color: color-mix(in oklab, var(--info) 45%, transparent); }
+  ul { margin: 6px 0; padding-left: 18px; }
+  li { margin: 3px 0; }
+
+  /* spectrum */
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 12px; }
+  .tab { font: inherit; font-size: 13px; cursor: pointer; padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--foreground); }
+  .tab[aria-selected="true"] { background: var(--primary); color: var(--primary-foreground); border-color: var(--primary); }
+  .spec { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 14px; }
+  @media (max-width: 620px) { .spec { grid-template-columns: 1fr; } }
+  .stack { display: flex; flex-direction: column; gap: 4px; }
+  .layer { border-radius: 8px; padding: 8px 10px; font-size: 12.5px; border: 1px solid var(--border); }
+  .layer b { display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted-foreground); font-weight: 600; margin-bottom: 1px; }
+  .layer.shared { background: color-mix(in oklab, var(--success) 10%, transparent); border-color: color-mix(in oklab, var(--success) 35%, transparent); }
+  .layer.effect { background: color-mix(in oklab, var(--chart-2) 14%, transparent); border-color: color-mix(in oklab, var(--chart-2) 45%, transparent); }
+  .layer.react { background: color-mix(in oklab, var(--chart-1) 14%, transparent); border-color: color-mix(in oklab, var(--chart-1) 45%, transparent); }
+  .layer.mixed { background: linear-gradient(90deg, color-mix(in oklab, var(--chart-2) 14%, transparent), color-mix(in oklab, var(--chart-1) 14%, transparent)); border-color: color-mix(in oklab, var(--chart-4) 45%, transparent); }
+  .layer.gap { background: color-mix(in oklab, var(--warning) 10%, transparent); border-style: dashed; border-color: color-mix(in oklab, var(--warning) 55%, transparent); }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.5px; color: var(--muted-foreground); margin-top: 8px; }
+  .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; border: 1px solid var(--border); }
+  .kv { font-size: 13px; }
+  .kv dt { font-weight: 600; margin-top: 8px; }
+  .kv dd { margin: 2px 0 0; color: var(--foreground); }
+  .verdict { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--secondary); font-size: 13px; }
+
+  /* table */
+  .tw { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius); }
+  table { border-collapse: collapse; width: 100%; font-size: 12.5px; min-width: 560px; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-weight: 600; color: var(--muted-foreground); font-size: 11.5px; background: var(--secondary); }
+  tr:last-child td { border-bottom: 0; }
+  .y { color: var(--success); font-weight: 700; }
+  .m { color: var(--warning); font-weight: 700; }
+  .n { color: var(--destructive); font-weight: 700; }
+  .note { color: var(--muted-foreground); font-size: 11.5px; }
+
+  /* stepper */
+  .stepper { border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; background: var(--card); }
+  .lanes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin: 6px 0 12px; }
+  .lane { text-align: center; font-size: 11.5px; padding: 8px 4px; border-radius: 8px; border: 1px solid var(--border); transition: all .2s; color: var(--muted-foreground); }
+  .lane.on { color: var(--foreground); border-color: var(--primary); background: color-mix(in oklab, var(--primary) 12%, transparent); font-weight: 600; }
+  .lane small { display: block; font-weight: 400; font-size: 10.5px; color: var(--muted-foreground); }
+  .stepbody { min-height: 132px; }
+  .stepnav { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+  .btn { font: inherit; font-size: 13px; cursor: pointer; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border); background: transparent; color: var(--foreground); }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .dots { display: flex; gap: 5px; margin-left: auto; }
+  .dot { width: 8px; height: 8px; border-radius: 99px; background: var(--border); cursor: pointer; }
+  .dot.on { background: var(--primary); }
+  .ev { font-size: 12px; color: var(--muted-foreground); margin-top: 8px; }
+  pre { background: var(--code-background); border-radius: 8px; padding: 10px 12px; overflow-x: auto; font-family: var(--font-mono); font-size: 12px; line-height: 1.45; margin: 8px 0 0; }
+
+  /* tracks */
+  .tracks { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .track h3 { display: flex; align-items: center; gap: 6px; }
+  .track .tag { font-size: 11px; color: var(--muted-foreground); font-weight: 500; }
+
+  /* roadmap */
+  .road { position: relative; margin-left: 8px; padding-left: 20px; border-left: 2px solid var(--border); }
+  .ph { position: relative; margin: 0 0 14px; }
+  .ph::before { content: ""; position: absolute; left: -27px; top: 4px; width: 12px; height: 12px; border-radius: 99px; background: var(--card); border: 2px solid var(--primary); }
+  .ph.first::before { background: var(--primary); }
+  .ph h3 { margin-bottom: 2px; }
+  .ph .pass { font-size: 12.5px; }
+  .ph .pass b { color: var(--success); }
+  .ph .kill b { color: var(--destructive); }
+  details { border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px; margin-top: 6px; }
+  summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+  .foot { font-size: 12px; color: var(--muted-foreground); }
+  .foot li { margin: 2px 0; }
+</style>
+</head>
+<body>
+
+<h1>Effect UI on React Native: it already exists, twice</h1>
+<p class="lede">Foldkit became Effect UI, which ships inside <code>effect</code> 4.2 (public preview since Nov 26, 2026). There are already two ways to run it in Expo. The open problem is not "can we" but "which renderer owns the screen", and the glue around that choice.</p>
+
+<div class="grid2" style="margin-top:14px">
+  <div class="card">
+    <h3><span class="chip ok">official</span><span class="chip warn">preview</span></h3>
+    <h3><code>@effect/ui-native</code></h3>
+    <p>A Fabric host <b>without React</b>. It builds React Native shadow nodes itself and calls <code>completeRoot</code>. Runs in Expo dev client and <code>expo export</code>, with Fast Refresh, DevTools, a router with deep links, a virtual list, and Swift-hosted views.</p>
+    <p class="note">Effect's README: release JS for the example is about 410 KB; one import of <code>react-native</code> takes it to 1.2 MB. They ship a check that fails if React leaks into a release.</p>
+  </div>
+  <div class="card">
+    <h3><span class="chip info">community</span><span class="chip warn">0.5.1</span></h3>
+    <h3><code>effect-ui-react</code></h3>
+    <p>A React host. You write Effect UI components; the view builds a React element tree, with Effect UI as the store. Any React Native component drops in via <code>h.el(View)</code>, and <code>toReactComponent</code> embeds Effect UI components in an existing React app.</p>
+    <p class="note">Has an Expo example (Counter with <code>expo-haptics</code> as a Command service). 10 stars, says it's unstable. No expo-router integration yet.</p>
+  </div>
+</div>
+
+<h2>Who owns rendering?</h2>
+<p class="sub">Pick a position. The bottom three layers are identical in every option: that's the work from the React Native and Expo teams you keep getting for free.</p>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div class="spec">
+  <div>
+    <div class="stack" id="stack"></div>
+    <div class="legend">
+      <span><i class="sw" style="background:color-mix(in oklab,var(--success) 25%,transparent)"></i>reused as is</span>
+      <span><i class="sw" style="background:color-mix(in oklab,var(--chart-2) 30%,transparent)"></i>Effect UI</span>
+      <span><i class="sw" style="background:color-mix(in oklab,var(--chart-1) 30%,transparent)"></i>React</span>
+      <span><i class="sw" style="border-style:dashed;background:color-mix(in oklab,var(--warning) 20%,transparent)"></i>unbuilt</span>
+    </div>
+  </div>
+  <dl class="kv" id="detail"></dl>
+</div>
+
+<h2>What each host reaches today</h2>
+<p class="sub">The gap is the React component ecosystem. Marks are from source where I read it; "inferred" means I read the mechanism but didn't run it.</p>
+<div class="tw"><table>
+  <thead><tr><th>Capability</th><th>Fabric host (no React)</th><th>React host</th></tr></thead>
+  <tbody>
+    <tr><td>Elm architecture, Commands, Queries, typed Router</td><td><span class="y">yes</span></td><td><span class="y">yes</span></td></tr>
+    <tr><td>Expo toolchain: prebuild, dev client, EAS Build, <code>expo export</code></td><td><span class="y">yes</span></td><td><span class="y">yes</span></td></tr>
+    <tr><td>Expo SDK APIs (haptics, location, secure store)</td><td><span class="m">yes, heavier</span> <span class="note">their JS imports React; wrap in a Layer</span></td><td><span class="y">yes</span></td></tr>
+    <tr><td>Native views from Expo modules (expo-image, @expo/ui)</td><td><span class="m">reachable</span> <span class="note">inferred: they're Fabric views named <code>ViewManagerAdapter_*</code>; <code>Native.defineView</code> can target them</span></td><td><span class="y">yes</span></td></tr>
+    <tr><td>expo-router, react-navigation</td><td><span class="n">no</span> <span class="note">uses its own NativeRouter + JS Stack</span></td><td><span class="m">likely</span> <span class="note">inferred: route file exports <code>toReactComponent(Screen)</code></span></td></tr>
+    <tr><td>Native stack feel (react-native-screens)</td><td><span class="n">no</span> <span class="note">transitions on the native driver; swipe-back runs on the JS thread</span></td><td><span class="y">yes</span></td></tr>
+    <tr><td>Reanimated, Gesture Handler, Skia, bottom sheets, maps</td><td><span class="n">no</span> <span class="note">their APIs are hooks</span></td><td><span class="m">yes, with a small wrapper</span> <span class="note">hooks live in a React component</span></td></tr>
+    <tr><td>Release bundle and startup</td><td><span class="y">small</span> <span class="note">about 410 KB JS</span></td><td><span class="m">React-sized</span></td></tr>
+    <tr><td>Maintained by</td><td>Effect core team, released with <code>effect</code></td><td>One community author</td></tr>
+  </tbody>
+</table></div>
+
+<h2>The idea: graft, don't rebuild</h2>
+<p class="sub">Working name <b>Graft</b>. Three tracks, from glue to ocean. Each keeps every upstream project unforked.</p>
+<div class="tracks">
+  <div class="card track">
+    <h3>A. Compose <span class="chip ok">low risk</span></h3>
+    <p class="tag">Make the React host a great Expo citizen.</p>
+    <ul>
+      <li><code>effectRoute(Screen)</code>: an expo-router route file that mounts an Effect UI screen, with Schema-typed params.</li>
+      <li><code>@graft/expo</code>: the Expo SDK as Effect Command services and Layers, with test Layers for <code>Play</code>.</li>
+      <li>Effect UI DevTools and its MCP server on device, so agents read the message log and drive the app.</li>
+      <li>A <code>create-expo-app</code> template.</li>
+    </ul>
+  </div>
+  <div class="card track">
+    <h3>B. Bridge <span class="chip warn">research</span></h3>
+    <p class="tag">Two renderers in one runtime.</p>
+    <ul>
+      <li>React-free Fabric host by default, <b>React islands</b> only where a library needs React.</li>
+      <li>The reverse too: Fabric-hosted Effect UI screens inside an existing expo-router app.</li>
+      <li>One small runtime shim between React and Effect UI and <code>nativeFabricUIManager</code>. Step through it below.</li>
+    </ul>
+  </div>
+  <div class="card track">
+    <h3>C. Converge <span class="chip bad">ocean</span></h3>
+    <p class="tag">One vocabulary, two hosts.</p>
+    <ul>
+      <li>Both hosts render the same <code>h.view</code> / <code>h.text</code> / <code>h.scroll</code> vocabulary, so moving a screen between hosts is a Layer swap. Effect UI's renderer is already built for that.</li>
+      <li>Types make <code>h.el(ReactComponent)</code> legal only where React can render it: anywhere on the React host, inside an island on the Fabric host.</li>
+    </ul>
+  </div>
+</div>
+
+<pre><span style="color:var(--muted-foreground)">// Track B sketch: a React library inside a React-free Effect UI screen</span>
+const Map = ReactIsland.make(MapView)
+
+view: (h, model) =>
+  h.view(
+    h.text(model.title),
+    Map(h, {
+      props: { region: model.region, style: { flex: 1 } },
+      on: { regionChangeComplete: (region) => Msg.MovedMap({ region }) }
+    })
+  )</pre>
+
+<h2>How a React island would work on the Fabric host</h2>
+<p class="sub">Track B's mechanism, checked against React Native, React and Effect UI source. Nothing here is built yet.</p>
+<div class="stepper">
+  <div class="lanes">
+    <div class="lane" data-lane="react">React<small>ReactFabric renderer</small></div>
+    <div class="lane" data-lane="shim">Graft shim<small>new</small></div>
+    <div class="lane" data-lane="effect">Effect UI<small>NativeHost</small></div>
+    <div class="lane" data-lane="fabric">Fabric<small>C++ UIManager</small></div>
+  </div>
+  <div class="stepbody" id="stepbody"></div>
+  <div class="stepnav">
+    <button class="btn" id="prev">Back</button>
+    <button class="btn" id="next">Next</button>
+    <div class="dots" id="dots"></div>
+  </div>
+</div>
+
+<h2>Is it a good idea?</h2>
+<div class="tw"><table>
+  <thead><tr><th>Idea</th><th>Verdict</th><th>Why</th></tr></thead>
+  <tbody>
+    <tr><td>A new "Foldkit for React Native"</td><td><span class="n">No</span></td><td>It exists twice. A third would split a small community and fall behind Effect's own team.</td></tr>
+    <tr><td>Track A: compose</td><td><span class="y">Yes, first</span></td><td>Smallest step that gives you Effect UI with expo-router, Reanimated and the Expo SDK today. Pure glue over maintained projects.</td></tr>
+    <tr><td>Track B: bridge</td><td><span class="m">Spike first</span></td><td>The only way to be React-free by default and still use any React library. It touches React Native internals, but exactly the ones Effect UI's host already depends on.</td></tr>
+    <tr><td>Track C: converge</td><td><span class="m">Later</span></td><td>Best end state, but it needs upstream buy-in from Effect and from <code>effect-ui-react</code>.</td></tr>
+    <tr><td>Plain React with <code>@effect/atom-react</code></td><td><span class="note">Exists</span></td><td>Fine for adding Effect to an existing app. Not the Elm architecture you're after.</td></tr>
+  </tbody>
+</table></div>
+<p style="margin-top:10px"><b>My bet (a guess, to be measured):</b> for app work today the React host wins, because expo-router, react-native-screens and Reanimated carry most of what makes an Expo app feel native. The Fabric host wins startup and bundle size. Islands are what would let you stop choosing.</p>
+
+<h2>Plan</h2>
+<p class="sub">Two experiments decide the default host with numbers. Everything after waits on them.</p>
+<div class="road">
+  <div class="ph first">
+    <h3>P0a. Bake-off <span class="chip info">prototype</span></h3>
+    <p>One small app built twice in one Expo project: a list of 1,000 rows, a detail screen, a form, and one dragged card. Once on <code>@effect/ui-native</code>, once on <code>effect-ui-react</code>. Run on an iOS simulator and an Android emulator.</p>
+    <p class="pass"><b>Measure:</b> release JS size from <code>expo export</code>, cold start to first frame, dropped frames while scrolling, drag latency while the JS thread is blocked for 500 ms, and how Fast Refresh, DevTools and types feel.</p>
+  </div>
+  <div class="ph">
+    <h3>P0b. Island spike <span class="chip info">prototype</span></h3>
+    <p>(1) An Effect UI root on the Fabric host with a React island running Gesture Handler and Reanimated. (2) An expo-router app with one Fabric-hosted Effect UI screen.</p>
+    <p class="pass"><b>Pass:</b> both render; taps reach the right renderer; 1,000 island commits without a crash or a lost event; the Reanimated drag stays smooth with the JS thread blocked.</p>
+    <p class="pass kill"><b>Kill:</b> splicing needs a change to React Native's C++.</p>
+  </div>
+  <div class="ph">
+    <h3>P1. Track A packages</h3>
+    <p><code>effectRoute</code>, <code>@graft/expo</code>, on-device DevTools + MCP, template. Built on whichever host P0a picks.</p>
+    <p class="pass"><b>Pass:</b> a deep link opens an Effect UI screen inside an expo-router native stack with native swipe-back; a <code>Play</code> test runs a sign-in flow on fake Expo Layers; the same code runs on device.</p>
+  </div>
+  <div class="ph">
+    <h3>P2. Track B packages <span class="note">only if P0b passes</span></h3>
+    <p><code>@graft/runtime</code> (event, registry and refresh multiplexing), <code>ReactIsland</code>, <code>EffectIsland</code>, one <code>AtomRegistry</code> shared through <code>UiAtom</code> and <code>@effect/atom-react</code>.</p>
+    <p class="pass"><b>Pass:</b> the P0a app runs React-free except for one island, with React present in the release only through that island.</p>
+  </div>
+  <div class="ph">
+    <h3>P3. Converge and upstream</h3>
+    <p>Shared native vocabulary across both hosts. Upstream asks drafted for your review: a foreign-children hook in <code>NativeHost</code>, a native vocabulary in <code>effect-ui-react</code>.</p>
+    <p class="pass"><b>Pass:</b> one screen moves between hosts by swapping a Layer, with no view edits.</p>
+  </div>
+</div>
+
+<details>
+  <summary>Risks</summary>
+  <ul>
+    <li><b>Effect UI moves fast.</b> The native host landed in the monorepo on Dec 1 and is "experimental". Keep adapters thin and test against snapshot builds.</li>
+    <li><b>React Native internals.</b> Islands lean on <code>nativeFabricUIManager</code> and <code>RN$AppRegistry</code>. Effect UI already does, so it's no new class of risk, but each React Native release needs the spike's checks rerun.</li>
+    <li><b>Upstream direction.</b> Effect's team treats React in a release as a defect. Islands may have to live as a separate package.</li>
+    <li><b>Island seams.</b> React context, touch bubbling and gesture arbitration stop at the boundary. Shared state goes through atoms, not context.</li>
+    <li><b>Two of everything.</b> Effect UI Router vs expo-router, Effect Query vs TanStack. The template must pick one per concern.</li>
+    <li><b>Bus factor.</b> <code>effect-ui-react</code> is one person's project.</li>
+  </ul>
+</details>
+<details>
+  <summary>Bigger ideas for later</summary>
+  <ul>
+    <li><b>The whole Expo SDK as Effect services</b>, generated from each module's TypeScript and native definitions, with fake Layers for tests. Useful to every Effect user on Expo, whatever renders their screens.</li>
+    <li><b>Codegen for any Fabric view</b>: read a library's codegen spec or Expo view config and emit a typed <code>Native.defineView</code> builder. It unlocks the native half of react-native-screens, expo-image and @expo/ui on the React-free host.</li>
+    <li><b>Agent-native apps</b>: Effect UI's MCP DevTools plus agent device tools let an agent read every Message and drive the simulator, so a feature lands with a recorded proof run.</li>
+    <li><b>Hot swap over EAS Update</b>: Effect UI's in-place component swap (it keeps Models) applied to OTA updates.</li>
+  </ul>
+</details>
+
+<h2>Sources</h2>
+<ul class="foot">
+  <li><a href="https://effect.website/blog/effect-ui">Effect UI announcement</a>, <a href="https://ui.effect.website">ui.effect.website</a>, <a href="https://github.com/foldkit/foldkit/issues/1969">Foldkit transition issue</a></li>
+  <li><code>Effect-TS/effect</code> at 85b93c0: <code>packages/ui/native</code> (README, NativeHost.ts, NativeApp.ts, internal/devOn.ts), <code>packages/effect/src/ui/Renderer.ts</code></li>
+  <li><a href="https://github.com/nickbreaton/effect-ui-react">nickbreaton/effect-ui-react</a> at e25b6f5, including <code>packages/example-expo</code></li>
+  <li><code>facebook/react-native</code> at 8b1684f: UIManagerBinding.cpp, AppRegistry.js, FabricUIManager.js, ReactFabric-dev.js</li>
+  <li><code>expo/expo</code>: expo-modules-core NativeViewManagerAdapter.native.tsx</li>
+  <li><a href="https://foldkit.dev/react/foldkit-vs-react-effect-atom">Foldkit vs React + Effect Atom</a>, <a href="https://github.com/checkfu/awesome-effect-ui">awesome-effect-ui</a>, <a href="https://github.com/OneEyed1366/symbiote-native">SymbioteNative</a></li>
+</ul>
+
+<script>
+const options = [
+  { id: "fabric", label: "Fabric host", status: '<span class="chip ok">official</span><span class="chip warn">preview</span>',
+    layers: [
+      ["App architecture", "Elm architecture: Model, Message, Command, Query", "effect"],
+      ["Component libraries", "Effect UI native kit, plus any Fabric view via defineView or a Swift view via hostedView. No React libraries.", "effect"],
+      ["Renderer", "Effect UI NativeHost drives nativeFabricUIManager directly", "effect"]],
+    get: "Smallest bundle, no React, maintained by Effect's core team, one mental model end to end.",
+    lose: "Every React library: expo-router, react-native-screens, Reanimated, Gesture Handler, FlashList, Skia, maps, sheets.",
+    verdict: "Right for greenfield apps whose UI the kit covers. Use it as the performance end of the spectrum." },
+  { id: "islands", label: "Fabric host + React islands", status: '<span class="chip warn">unbuilt</span>',
+    layers: [
+      ["App architecture", "Elm architecture: Model, Message, Command, Query", "effect"],
+      ["Component libraries", "Kit by default. Any React library inside an island.", "mixed"],
+      ["Renderer", "Effect UI NativeHost owns the surface. React renders island roots. A shim routes between them.", "gap"]],
+    get: "React-free by default and the whole ecosystem on demand. You pay React's bundle cost only once an island exists.",
+    lose: "Context, touch bubbling and gesture arbitration stop at each island's edge. Depends on React Native internals.",
+    verdict: "The most interesting product and the only unbuilt piece. Spike it before betting on it." },
+  { id: "react", label: "React host", status: '<span class="chip info">community</span><span class="chip warn">0.5.1</span>',
+    layers: [
+      ["App architecture", "Elm architecture: Model, Message, Command, Query", "effect"],
+      ["Component libraries", "Every React Native library via h.el(Component). Hooks go in a small wrapper component.", "react"],
+      ["Renderer", "React Native's React renderer. Effect UI is the store and the view DSL.", "react"]],
+    get: "Full ecosystem and every upgrade from the React, React Native and Expo teams. Works in Expo today.",
+    lose: "React's runtime cost. A one-person dependency. Effect UI's own native kit and Fabric-host tooling don't apply.",
+    verdict: "The cheapest real marriage. Likely the right default for app work today, pending the bake-off." },
+  { id: "atoms", label: "Plain React + atoms", status: '<span class="chip ok">official</span>',
+    layers: [
+      ["App architecture", "Hooks and Effect Atoms. Effect for logic, no Elm architecture.", "react"],
+      ["Component libraries", "Every React Native library", "react"],
+      ["Renderer", "React Native's React renderer", "react"]],
+    get: "Zero new concepts for React developers. Incremental adoption in existing apps.",
+    lose: "The Elm architecture: one Message log, explicit Commands, update tests without a runtime.",
+    verdict: "Not what you're after. Foldkit's own docs call these different paradigms that happen to share Effect." }
+];
+const shared = [
+  ["Expo", "prebuild, dev client, EAS Build and Update, SDK modules", "shared"],
+  ["React Native core", "Fabric, Yoga, Hermes, JSI, TurboModules", "shared"],
+  ["Platform", "UIKit, Android views, SwiftUI and Compose via @expo/ui", "shared"]
+];
+const tabs = document.getElementById("tabs"), stack = document.getElementById("stack"), detail = document.getElementById("detail");
+function show(i) {
+  const o = options[i];
+  [...tabs.children].forEach((t, j) => t.setAttribute("aria-selected", String(j === i)));
+  stack.innerHTML = [...o.layers, ...shared].map(([n, d, c]) => `<div class="layer ${c}"><b>${n}</b>${d}</div>`).join("");
+  detail.innerHTML = `<dt>Status</dt><dd>${o.status}</dd><dt>You get</dt><dd>${o.get}</dd><dt>You give up</dt><dd>${o.lose}</dd><div class="verdict">${o.verdict}</div>`;
+  try { localStorage.setItem("eurn-tab", String(i)); } catch (e) {}
+}
+options.forEach((o, i) => {
+  const b = document.createElement("button");
+  b.className = "tab"; b.role = "tab"; b.textContent = o.label; b.onclick = () => show(i);
+  tabs.appendChild(b);
+});
+let start = 0; try { start = Number(localStorage.getItem("eurn-tab")) || 0; } catch (e) {}
+show(Math.min(start, options.length - 1));
+
+const steps = [
+  { lanes: ["shim", "react"], title: "1. The shim loads first",
+    body: "The entry module installs the shim before React's renderer loads. React reads <code>createNode</code>, <code>completeRoot</code> and <code>registerEventHandler</code> from the UIManager once, at module load, so the shim must already wrap <code>global.nativeFabricUIManager</code>.",
+    ev: "ReactFabric-dev.js:16648 reads fabricUIManager methods at init; FabricUIManager.js:201 builds that proxy from the global." },
+  { lanes: ["shim", "fabric", "react", "effect"], title: "2. One event handler, two renderers",
+    body: "Fabric keeps exactly one JS event handler, and the last registration wins. Both React and NativeHost register one. The shim keeps both and routes each event by its instance handle: a <code>NativeNode</code> goes to Effect UI, anything else to React.",
+    ev: "UIManagerBinding.cpp:531 assigns eventHandler_; NativeHost.ts:521 and ReactFabric-dev.js:16743 both register." },
+  { lanes: ["shim", "fabric"], title: "3. One registry for surfaces",
+    body: "Both claim <code>global.RN$AppRegistry</code>, and whichever loads last owns every surface. The shim owns it and routes <code>runApplication</code> by app key, so some surfaces can be React and some Effect UI. It also composes the two Fast Refresh runtimes, since Effect UI replaces Metro's <code>__ReactRefresh</code> global.",
+    ev: "AppRegistry.js:25 and NativeApp.ts:315 both set RN$AppRegistry; devOn.ts:19 sets __ReactRefresh." },
+  { lanes: ["react", "shim"], title: "4. React renders into a virtual root",
+    body: "Each island is a React root on a made-up root tag. The shim rewrites <code>createNode</code>'s root tag to the real surface, and when React calls <code>completeRoot</code> on the virtual tag it keeps the child set instead of committing it.",
+    ev: "ReactFabric-dev.js:1468: React commits a container by calling completeRoot(containerTag, children)." },
+  { lanes: ["shim", "effect", "fabric"], title: "5. Effect UI splices and commits",
+    body: "The shim hands those shadow nodes to the island's placeholder node and marks it dirty. NativeHost already clones only changed paths and calls <code>completeRoot</code> once per flush, so the island rides along. This needs one small hook in NativeHost for children it didn't create: the one upstream change.",
+    ev: "NativeHost.ts:250-259 builds the child set and completes the root once." },
+  { lanes: ["effect", "shim", "react", "fabric"], title: "6. The reverse: Effect UI inside React",
+    body: "For an expo-router app, an <code>EffectIsland</code> renders a placeholder host view. React skips cloning a node when its attribute diff is empty, so the placeholder's view config carries a <code>revision</code> prop. Effect UI bumps it, React clones, and the shim appends Effect UI's current shadow children to the clone.",
+    ev: "ReactFabric-dev.js:9877: with no attribute changes and kept children, React reuses the node." }
+];
+let cur = 0;
+const body = document.getElementById("stepbody"), dots = document.getElementById("dots");
+steps.forEach((_, i) => { const d = document.createElement("div"); d.className = "dot"; d.onclick = () => step(i); dots.appendChild(d); });
+function step(i) {
+  cur = i; const s = steps[i];
+  document.querySelectorAll(".lane").forEach(l => l.classList.toggle("on", s.lanes.includes(l.dataset.lane)));
+  body.innerHTML = `<h3>${s.title}</h3><p>${s.body}</p><div class="ev">Evidence: ${s.ev}</div>`;
+  [...dots.children].forEach((d, j) => d.classList.toggle("on", j === i));
+  document.getElementById("prev").disabled = i === 0;
+  document.getElementById("next").disabled = i === steps.length - 1;
+}
+document.getElementById("prev").onclick = () => step(Math.max(0, cur - 1));
+document.getElementById("next").onclick = () => step(Math.min(steps.length - 1, cur + 1));
+step(0);
+</script>
+</body>
+</html>
