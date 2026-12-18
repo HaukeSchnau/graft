@@ -14,8 +14,19 @@ set -euo pipefail
 dist="$(dirname "$0")/../node_modules/@effect/ui-native/dist"
 host="$dist/NativeHost.js"
 
-grep -q "__graftTagBase" "$host" ||
-  sed -i 's/^let lastTag = 0;$/let lastTag = globalThis.__graftTagBase ?? 0;/' "$host"
+# Text edits in Python: GNU and BSD sed disagree on -i.
+replace() {
+  python3 - "$1" "$2" "$3" <<'PY'
+import sys
+path, old, new = sys.argv[1:]
+s = open(path).read()
+if new not in s:
+    assert s.count(old) == 1, f"{old!r} not found once in {path}"
+    open(path, "w").write(s.replace(old, new))
+PY
+}
+
+replace "$host" "let lastTag = 0;" "let lastTag = globalThis.__graftTagBase ?? 0;"
 
 python3 - "$host" <<'PY'
 import sys
@@ -36,8 +47,7 @@ PY
 [ "$(grep -c "__graftTagBase\|n.foreign" "$host")" = 2 ] || { echo "NativeHost patch failed" >&2; exit 1; }
 
 app="$dist/NativeApp.js"
-grep -q "__graftUIManager" "$app" ||
-  sed -i 's/^    ui: global.nativeFabricUIManager,$/    ui: globalThis.__graftUIManager ?? global.nativeFabricUIManager,/' "$app"
+replace "$app" "    ui: global.nativeFabricUIManager," "    ui: globalThis.__graftUIManager ?? global.nativeFabricUIManager,"
 grep -q "__graftUIManager" "$app" || { echo "NativeApp patch failed" >&2; exit 1; }
 
 python3 "$(dirname "$0")/patch-native-vitest.py" "$dist/node/internal/vitest.js"
