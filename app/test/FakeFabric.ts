@@ -175,6 +175,11 @@ export const make = () => {
     committed: () => committed,
     emit: (node: ShadowNode, type: string, payload: unknown) => {
       if (dead.has(node.tag)) return
+      // Fabric's C++ finds its binding through this global before it
+      // dispatches, and needs the host object (UIManagerBinding.cpp:59).
+      if ((globalThis as any).nativeFabricUIManager !== ui) {
+        throw new Error("global nativeFabricUIManager is not the Fabric host object")
+      }
       // iOS finds a pointer event's node through the handle, and drops the
       // event unless that is the current node (UIManagerBinding.cpp:99).
       if (

@@ -47,8 +47,10 @@ interface Island {
   readonly node: NativeNode
 }
 const islands = new Map<number, Island>()
-// React unmounts a concurrent root later, so its last commit arrives after
-// the island closed. Those commits have nowhere to go.
+// Both renderers can still render and commit an island after it closed:
+// React unmounts a concurrent root later, and NativeHost commits from timers.
+// Closed islands keep their entry, so late nodes still go to the real
+// surface, and their commits are dropped.
 const closed = new Set<number>()
 class IslandChildSet {
   readonly items: Array<unknown> = []
@@ -71,7 +73,7 @@ const adopt = (slot: Slot, node: object) => {
 }
 const rootOf = (rootTag: number) => islands.get(rootTag)?.realRoot ?? slots.get(rootTag)?.realRoot ?? rootTag
 
-global.nativeFabricUIManager = new Proxy(real, {
+export const ui = new Proxy(real, {
   get(target, key) {
     switch (key) {
       // React's renderer registers when its module loads, which the shim
@@ -138,10 +140,17 @@ global.nativeFabricUIManager = new Proxy(real, {
   }
 })
 
-// Load React's Fabric renderer now, so it reads the proxy and registers first.
+// Fabric's C++ finds its binding through this global on every event and DOM
+// call, and needs the host object itself (UIManagerBinding.cpp:59), not a
+// Proxy. So the global holds the proxy only while React's renderer loads and
+// caches it (FabricUIManager.js:146). NativeApp reads __graftUIManager
+// (patch-effect-ui.sh).
+global.nativeFabricUIManager = ui
 export const ReactFabric = require("react-native/Libraries/Renderer/shims/ReactFabric").default ??
   require("react-native/Libraries/Renderer/shims/ReactFabric")
 reactLoaded = true
+global.nativeFabricUIManager = real
+global.__graftUIManager = ui
 
 // What NativeHost's internal markDirty does: mark the node and its ancestors
 // for the next commit, and their children lists as changed.
@@ -170,7 +179,6 @@ export const openIsland = (node: NativeNode, realRoot: number, element: ReactEle
     render: (next) => ReactFabric.render(next, tag, null, true),
     close: () => {
       ReactFabric.unmountComponentAtNode(tag)
-      islands.delete(tag)
       closed.add(tag)
       deliver(node, [])
     }
@@ -196,7 +204,6 @@ export const EffectIsland = (props: {
     const stop = props.start(slot.tag)
     return () => {
       stop()
-      slots.delete(slot.tag)
       closed.add(slot.tag)
     }
   }, [])

@@ -84,7 +84,7 @@ it("renders a React island inside an Effect UI tree on one surface", async () =>
   })
 
   const made = NativeHost.make({
-    ui: (globalThis as any).nativeFabricUIManager,
+    ui: graft.ui,
     rootTag: 1,
     device: FakeFabric.device()
   })

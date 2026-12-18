@@ -46,7 +46,7 @@ it("renders an Effect UI island inside a React tree on one surface", async () =>
   })
   let effectOpen = false
   const start = (rootTag: number) => {
-    const made = NativeHost.make({ ui: (globalThis as any).nativeFabricUIManager, rootTag, device: FakeFabric.device() })
+    const made = NativeHost.make({ ui: graft.ui, rootTag, device: FakeFabric.device() })
     const scope = Scope.makeUnsafe()
     effectOpen = true
     Effect.runFork(
