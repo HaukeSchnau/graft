@@ -17,7 +17,9 @@ answers two questions:
 
 ## Results so far
 
-Sizes are in KB of 1,000 bytes, except the per-package figure, which is KiB from the source map.
+Sizes are in KB of 1,000 bytes, except the per-package figure, which is KiB from the source map. "First render"
+is a zero-delay timer that the home screen's first view schedules; it runs after that render, not at a
+confirmed native commit. Both hosts are timed the same way.
 
 | Check | Result |
 | --- | --- |
@@ -25,11 +27,11 @@ Sizes are in KB of 1,000 bytes, except the per-package figure, which is KiB from
 | Release JS, React host (with expo-router, Reanimated, FlashList) | 3,924 KB (921 KB gzip), plain Metro. `effect` alone is 1,119 KiB because Metro doesn't tree-shake it |
 | React island inside Effect UI, in Node on a fake Fabric | passes: one tree, disjoint tags, a React event re-renders React and reaches Effect UI as a Message, an Effect UI event, 1,000 React commits, island removal |
 | Effect UI island inside React, in Node on a fake Fabric | passes: one tree, disjoint tags, an event on each tree, 1,000 Effect UI commits, island removal. No message crosses from the island to React yet |
-| Cold start to first commit, Android (Pixel 9 emulator on x86_64, Android 37, release, 11 launches each, from process creation) | Fabric host median 717 ms (634 to 894). React host median 959 ms (824 to 1,382). JS starts at 534 ms vs 645 ms |
-| Cold start to first commit, iOS (iPhone 17 simulator on an M1, iOS 27.0, release, 10 launches each, from the process's first log line) | Fabric host median 361 ms (347 to 380). React host median 425 ms (413 to 517). JS starts at 332 ms vs 376 ms |
-| Scrolling the 1,000-row list on Android, 6 flings, twice per host | no measurable difference: 4.7 to 7.6% of native frames dropped on both. The app's JS frame meter read 12 of 25 frames per fling on both hosts, so it measured an emulator limit, not the hosts |
-| Dragging a card while JS is blocked for about 6 s, Android and iOS | React host (Reanimated, Gesture Handler): the card follows the finger. Fabric host (kit `Pan`): the card waits for JS |
-| React island inside Effect UI, Android and iOS | passes on both: renders, taps on each side, a React message reaches Effect UI, 1,000 React commits without an error, and the island's Reanimated card moves while Effect UI blocks JS |
+| Cold start to first render, Android (Pixel 9 emulator on x86_64, Android 37, release, 11 launches each, from process creation) | Fabric host median 717 ms (634 to 894). React host median 959 ms (824 to 1,382). JS starts at 534 ms vs 645 ms |
+| Cold start to first render, iOS (iPhone 17 simulator on an M1, iOS 27.0, release, 10 launches each, from the process's first log line) | Fabric host median 361 ms (347 to 380). React host median 425 ms (413 to 517). JS starts at 332 ms vs 376 ms |
+| Scrolling the 1,000-row list on Android, 6 flings, twice per host | no measurable difference: gfxinfo marked 4.7 to 7.6% of frames janky on both. The app's JS frame meter read 12 or 13 of 25 expected callbacks per fling on both hosts; why it reads about half is not established |
+| Dragging a card while JS is blocked for about 6 s, Android and iOS | React host (Reanimated, Gesture Handler): the card had moved before JS was free. Fabric host (kit `Pan`): the card moved only after JS was free. A screenshot about 2 to 4 s into the block shows this; continuous tracking during the block wasn't recorded |
+| React island inside Effect UI, Android and iOS | passes on both: renders, taps on each side, a React message reaches Effect UI, 1,000 React commits without an error, and the island's Reanimated card had moved before Effect UI's JS block ended |
 | Effect UI inside React on a device, and scrolling on iOS | not run yet |
 
 ## Open risks on a real surface
@@ -43,6 +45,11 @@ A review found most of these by reading React Native's source. None is tested ye
   module loads, and a release pre-bundle loads React Native before any app code. The shim's proxy therefore
   lives in `src/islands/prelude.js`, which Metro runs as a polyfill before every module. An app that uses
   the shim needs that polyfill, and `react` marked external in `NativeMetro.withEffectUi`.
+- **Native Animated in C++.** With React Native's `cxxNativeAnimatedEnabled` flag on (off by default, on in
+  Android Canary), loading Native Animated looks up the UI manager binding while the proxy is still on the
+  global, which fails (`NativeAnimatedNodesManagerProvider.cpp:51`).
+- **Closed islands are never freed.** The shim keeps each closed island's entry so late commits are dropped,
+  which also keeps its nodes and state alive.
 - **A border that doesn't draw.** The island's root is a `GestureHandlerRootView` with a border. Its padding
   and gap apply on both platforms, but the border draws on iOS only. It is not yet known whether Gesture
   Handler or the shim drops it.
