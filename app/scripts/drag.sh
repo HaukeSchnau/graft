@@ -3,13 +3,15 @@
 # Usage: drag.sh <agent-device command> <variant>
 # Taps "Block JS 2s" three times (the taps queue, so JS stays busy about 6 s),
 # drags the card 200 px right, and screenshots during and after the block.
+# APP overrides the build to install, such as remote:/path/to/graft-<variant>.app
+# for an iOS simulator on the machine that built it.
 set -euo pipefail
 ad=$1 variant=$2
 pkg=dev.schnau.graftlab
 out=/tmp/graft-scratch/drag
 mkdir -p "$out"
 cd "${AGENT_DEVICE_CWD:-$PWD}"   # some agent-device setups install only from one directory
-"$ad" reinstall "$pkg" "/tmp/graft-scratch/apk/graft-$variant.apk" > /dev/null
+"$ad" reinstall "$pkg" "${APP:-/tmp/graft-scratch/apk/graft-$variant.apk}" > /dev/null
 "$ad" open "$pkg" --relaunch --no-snapshot > /dev/null
 sleep 3
 read -r x y < <("$ad" snapshot --json | python3 -c '

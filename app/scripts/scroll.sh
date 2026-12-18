@@ -3,11 +3,13 @@
 #   scroll.sh <agent-device command> <worker host> <variant> [flings]
 # Reads Android's frame stats (gfxinfo, via agent-device perf frames) for the
 # flings alone, and the app's own count of JS frames (GRAFT frames lines).
+# APP overrides the build to install, such as remote:/path/to/graft-<variant>.app
+# for an iOS simulator on the machine that built it.
 set -euo pipefail
 ad=$1 host=$2 variant=$3 flings=${4:-6}
 pkg=dev.schnau.graftlab
 cd "${AGENT_DEVICE_CWD:-$PWD}"   # some agent-device setups install only from one directory
-"$ad" reinstall "$pkg" "/tmp/graft-scratch/apk/graft-$variant.apk" > /dev/null
+"$ad" reinstall "$pkg" "${APP:-/tmp/graft-scratch/apk/graft-$variant.apk}" > /dev/null
 "$ad" open "$pkg" --relaunch --no-snapshot > /dev/null
 sleep 3
 "$ad" press 'id="open-list" || role=group label="1,000 rows"' > /dev/null
