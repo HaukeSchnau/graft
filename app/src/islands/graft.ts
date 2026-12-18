@@ -10,14 +10,31 @@
 // - An Effect UI island's set goes to a View that React renders. The shim
 //   appends it whenever React creates or clones that View's node, and bumps a
 //   prop on the View so React re-commits.
+// prelude.js must have run first; it holds the proxy React uses.
 import "./tagBase"
 import { NativeNode } from "@effect/ui-native/NativeHost"
 import { createElement, useEffect, useState, type ReactElement } from "react"
+import { View } from "react-native"
+import ReactFabricModule from "react-native/Libraries/Renderer/shims/ReactFabric"
 
 declare const global: any
 type Handler = (handle: unknown, type: string, payload: unknown) => void
 
-const real = global.nativeFabricUIManager
+interface Prelude {
+  readonly real: any
+  readonly ui: any
+  readonly overrides: Record<string, Function>
+  readonly handlers: Array<Handler>
+  route: Handler | undefined
+}
+const prelude: Prelude | undefined = global.__graft
+if (prelude === undefined) {
+  throw new Error("Graft: src/islands/prelude.js must run before any module (a Metro polyfill)")
+}
+// Node's ESM import of a CommonJS module wraps it once more than Metro does.
+export const ReactFabric: typeof ReactFabricModule = (ReactFabricModule as any).default ?? ReactFabricModule
+
+const real = prelude.real
 const createNode = real.createNode
 const createChildSet = real.createChildSet
 const appendChildToSet = real.appendChildToSet
@@ -27,20 +44,18 @@ const cloneProps = real.cloneNodeWithNewProps
 const cloneChildren = real.cloneNodeWithNewChildren
 const cloneBoth = real.cloneNodeWithNewChildrenAndProps
 
-let reactHandler: Handler | undefined
-let effectHandler: Handler | undefined
-let reactLoaded = false
 export const stats = { reactEvents: 0, effectEvents: 0, islandCommits: 0, effectIslandCommits: 0 }
 
-real.registerEventHandler((handle: unknown, type: string, payload: unknown) => {
+// React registers first, while its module loads; NativeHost when it mounts.
+prelude.route = (handle, type, payload) => {
   if (handle instanceof NativeNode) {
     stats.effectEvents++
-    effectHandler?.(handle, type, payload)
+    prelude.handlers[1]?.(handle, type, payload)
   } else {
     stats.reactEvents++
-    reactHandler?.(handle, type, payload)
+    prelude.handlers[0]?.(handle, type, payload)
   }
-})
+}
 
 interface Island {
   readonly realRoot: number
@@ -73,82 +88,57 @@ const adopt = (slot: Slot, node: object) => {
 }
 const rootOf = (rootTag: number) => islands.get(rootTag)?.realRoot ?? slots.get(rootTag)?.realRoot ?? rootTag
 
-export const ui = new Proxy(real, {
-  get(target, key) {
-    switch (key) {
-      // React's renderer registers when its module loads, which the shim
-      // forces below; the next registration is NativeHost's.
-      case "registerEventHandler":
-        return (fn: Handler) => {
-          if (!reactLoaded) reactHandler = fn
-          else effectHandler = fn
-        }
-      case "createNode":
-        return (tag: number, name: string, rootTag: number, props: any, handle: unknown) => {
-          const node = createNode(tag, name, rootOf(rootTag), props, handle)
-          const slot = slots.get(Number(marker.exec(props?.nativeID)?.[1]))
-          if (slot === undefined) return node
-          slot.realRoot = rootOf(rootTag)
-          return adopt(slot, node)
-        }
-      case "cloneNodeWithNewChildren":
-        return (node: object) => {
-          const slot = slotOf.get(node)
-          return slot === undefined ? cloneChildren(node) : adopt(slot, cloneChildren(node))
-        }
-      case "cloneNodeWithNewChildrenAndProps":
-        return (node: object, props: object) => {
-          const slot = slotOf.get(node)
-          return slot === undefined ? cloneBoth(node, props) : adopt(slot, cloneBoth(node, props))
-        }
-      // React keeps the old children here, which may be the island's old ones.
-      case "cloneNodeWithNewProps":
-        return (node: object, props: object) => {
-          const slot = slotOf.get(node)
-          return slot === undefined ? cloneProps(node, props) : adopt(slot, cloneBoth(node, props))
-        }
-      // React calls this without a root tag (React 19.3), NativeHost with one.
-      // React's sets stay in JS until completeRoot says which root they're for.
-      case "createChildSet":
-        return (rootTag?: number) =>
-          rootTag === undefined || slots.has(rootTag) ? new IslandChildSet() : createChildSet(rootTag)
-      case "appendChildToSet":
-        return (set: unknown, child: unknown) =>
-          set instanceof IslandChildSet ? set.items.push(child) : appendChildToSet(set, child)
-      case "completeRoot":
-        return (rootTag: number, set: unknown) => {
-          if (!(set instanceof IslandChildSet)) return completeRoot(rootTag, set)
-          if (closed.has(rootTag)) return
-          const slot = slots.get(rootTag)
-          if (slot !== undefined) {
-            stats.effectIslandCommits++
-            slot.children = set.items
-            return slot.bump()
-          }
-          const island = islands.get(rootTag)
-          if (island === undefined) {
-            const real = createChildSet(rootTag)
-            for (const child of set.items) appendChildToSet(real, child)
-            return completeRoot(rootTag, real)
-          }
-          stats.islandCommits++
-          deliver(island.node, set.items)
-        }
-      default:
-        return target[key]
+Object.assign(prelude.overrides, {
+  createNode: (tag: number, name: string, rootTag: number, props: any, handle: unknown) => {
+    const node = createNode(tag, name, rootOf(rootTag), props, handle)
+    const slot = slots.get(Number(marker.exec(props?.nativeID)?.[1]))
+    if (slot === undefined) return node
+    slot.realRoot = rootOf(rootTag)
+    return adopt(slot, node)
+  },
+  cloneNodeWithNewChildren: (node: object) => {
+    const slot = slotOf.get(node)
+    return slot === undefined ? cloneChildren(node) : adopt(slot, cloneChildren(node))
+  },
+  cloneNodeWithNewChildrenAndProps: (node: object, props: object) => {
+    const slot = slotOf.get(node)
+    return slot === undefined ? cloneBoth(node, props) : adopt(slot, cloneBoth(node, props))
+  },
+  // React keeps the old children here, which may be the island's old ones.
+  cloneNodeWithNewProps: (node: object, props: object) => {
+    const slot = slotOf.get(node)
+    return slot === undefined ? cloneProps(node, props) : adopt(slot, cloneBoth(node, props))
+  },
+  // React calls this without a root tag (React 19.3), NativeHost with one.
+  // React's sets stay in JS until completeRoot says which root they're for.
+  createChildSet: (rootTag?: number) =>
+    rootTag === undefined || slots.has(rootTag) ? new IslandChildSet() : createChildSet(rootTag),
+  appendChildToSet: (set: unknown, child: unknown) =>
+    set instanceof IslandChildSet ? set.items.push(child) : appendChildToSet(set, child),
+  completeRoot: (rootTag: number, set: unknown) => {
+    if (!(set instanceof IslandChildSet)) return completeRoot(rootTag, set)
+    if (closed.has(rootTag)) return
+    const slot = slots.get(rootTag)
+    if (slot !== undefined) {
+      stats.effectIslandCommits++
+      slot.children = set.items
+      return slot.bump()
     }
+    const island = islands.get(rootTag)
+    if (island === undefined) {
+      const real = createChildSet(rootTag)
+      for (const child of set.items) appendChildToSet(real, child)
+      return completeRoot(rootTag, real)
+    }
+    stats.islandCommits++
+    deliver(island.node, set.items)
   }
 })
 
 // Fabric's C++ finds its binding through this global on every event and DOM
 // call, and needs the host object itself (UIManagerBinding.cpp:59), not a
-// Proxy. So the global holds the proxy only while React's renderer loads and
-// caches it (FabricUIManager.js:146). NativeApp reads __graftUIManager
-// (patch-effect-ui.sh).
-global.nativeFabricUIManager = ui
-export const ReactFabric = require("react-native/Libraries/Renderer/shims/ReactFabric").default ??
-  require("react-native/Libraries/Renderer/shims/ReactFabric")
-reactLoaded = true
+// Proxy. NativeApp reads __graftUIManager (patch-effect-ui.sh).
+export const ui = prelude.ui
 global.nativeFabricUIManager = real
 global.__graftUIManager = ui
 
@@ -207,6 +197,5 @@ export const EffectIsland = (props: {
       closed.add(slot.tag)
     }
   }, [])
-  const View = require("react-native/Libraries/Components/View/View").default
-  return createElement(View, { nativeID: `graft-effect:${slot.tag}:${version}`, collapsable: false, style: props.style })
+  return createElement(View, { nativeID: `graft-effect:${slot.tag}:${version}`, collapsable: false, style: props.style as any })
 }

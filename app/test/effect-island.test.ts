@@ -19,6 +19,8 @@ import * as FakeFabric from "./FakeFabric"
 
 const fabric = FakeFabric.make()
 ;(globalThis as any).nativeFabricUIManager = fabric.ui
+// What Metro runs before every module in the app.
+createRequire(import.meta.url)("../src/islands/prelude.js")
 
 const tick = () => new Promise((r) => setTimeout(r, 0))
 const until = async (test: () => boolean) => {
