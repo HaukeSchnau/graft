@@ -40,5 +40,17 @@
     "test": "VITE_CONFIG_NATIVE_IGNORE_WARNING=true vitest run",
     "typecheck": "tsc -p ."
   },
-  "private": true
+  "private": true,
+  "expo": {
+    "autolinking": {
+      "ios": {
+        "exclude": [
+          "expo-dev-client",
+          "expo-dev-launcher",
+          "expo-dev-menu",
+          "expo-dev-menu-interface"
+        ]
+      }
+    }
+  }
 }
