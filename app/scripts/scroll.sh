@@ -3,8 +3,8 @@
 #   scroll.sh <agent-device command> <worker host> <variant> [flings]
 # Reads Android's frame stats (gfxinfo, via agent-device perf frames) for the
 # flings alone, and the app's own count of JS frames (GRAFT frames lines).
-# APP overrides the build to install, such as remote:/path/to/graft-<variant>.app
-# for an iOS simulator on the machine that built it.
+# APP overrides the build to install, such as a graft-<variant>.app for an iOS
+# simulator.
 set -euo pipefail
 ad=$1 host=$2 variant=$3 flings=${4:-6}
 pkg=dev.schnau.graftlab
@@ -27,6 +27,6 @@ f = json.load(open(f"/tmp/graft-scratch/frames-{v}.json"))["data"]["metrics"]["f
 js = [tuple(map(int, m.groups())) for m in re.finditer(r"frames (\d+)/(\d+)", open(f"/tmp/graft-scratch/jsframes-{v}.log").read())]
 got, want = sum(a for a, _ in js), sum(b for _, b in js)
 worst = max((w["worstFrameMs"] for w in f.get("worstWindows", [])), default=0)
-print(f"{v}: native frames {f['totalFrameCount']}, dropped {f['droppedFrameCount']} ({f['droppedFramePercent']}%), worst {worst}ms; "
+print(f"{v}: native frames {f['totalFrameCount']}, janky {f['droppedFrameCount']} ({f['droppedFramePercent']}%), worst {worst}ms; "
       f"JS frames {got}/{want}" + (f" ({100 * got / want:.0f}%) over {len(js)} flings" if want else " (no meter lines)"))
 PY

@@ -6,10 +6,12 @@
 # measured to the GRAFT marks from the line Android writes when it creates
 # the process's cgroup, or on iOS from the process's first log line, both on
 # the log's own clock.
-# APP overrides the build to install, such as remote:/path/to/graft-<variant>.app
-# for an iOS simulator on the machine that built it.
+# APP overrides the build to install, such as a graft-<variant>.app for an iOS
+# simulator. LABEL names the saved log (default: the variant), so runs on
+# another device don't overwrite it.
 set -euo pipefail
 ad=$1 host=$2 variant=$3 runs=${4:-10}
+label=${LABEL:-$variant}
 pkg=dev.schnau.graftlab
 cd "${AGENT_DEVICE_CWD:-$PWD}"   # some agent-device setups install only from one directory
 "$ad" reinstall "$pkg" "${APP:-/tmp/graft-scratch/apk/graft-$variant.apk}" > /dev/null
@@ -21,8 +23,8 @@ for _ in $(seq "$runs"); do
   sleep 5
 done
 log=$("$ad" logs path | grep -o '/[^ ]*app\.log' | head -1)
-ssh "$host" cat "$log" > "/tmp/graft-scratch/cold-$variant.log"
-python3 - "/tmp/graft-scratch/cold-$variant.log" "$variant" <<'PY'
+ssh "$host" cat "$log" > "/tmp/graft-scratch/cold-$label.log"
+python3 - "/tmp/graft-scratch/cold-$label.log" "$label" <<'PY'
 import re, statistics, sys
 path, variant = sys.argv[1], sys.argv[2]
 ts = lambda s: (lambda h, m, sec: (int(h) * 60 + int(m)) * 60 + float(sec))(*s.split(":"))
