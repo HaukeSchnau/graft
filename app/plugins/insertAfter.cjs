@@ -1,3 +1,5 @@
+// Copied from the Expo example of Effect's @effect/ui-native (MIT, Effect-TS/effect at 85b93c0).
+// See THIRD_PARTY_NOTICES.md.
 module.exports = (contents, anchor, line, file) => {
   if (contents.includes(line)) return contents
   const match = contents.match(anchor)
