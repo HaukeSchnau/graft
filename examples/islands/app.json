@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Graft Islands",
+    "slug": "graft-islands",
+    "version": "0.0.1",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "plugins": ["./plugins/with-pointer-events.cjs"],
+    "android": { "package": "dev.schnau.graft.islands" },
+    "ios": { "bundleIdentifier": "dev.schnau.graft.islands" }
+  }
+}

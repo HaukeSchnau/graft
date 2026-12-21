@@ -1,0 +1,43 @@
+{
+  "name": "@graft/islands",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./IslandsMetro": {
+      "types": "./src/IslandsMetro.d.ts",
+      "default": "./src/IslandsMetro.js"
+    },
+    "./*": "./src/*.ts"
+  },
+  "devDependencies": {
+    "@babel/core": "catalog:",
+    "@babel/plugin-transform-flow-strip-types": "catalog:",
+    "@babel/plugin-transform-modules-commonjs": "catalog:",
+    "@babel/plugin-transform-react-jsx": "catalog:",
+    "@effect/ui-native": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "effect": "catalog:",
+    "flow-parser": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:"
+  },
+  "peerDependencies": {
+    "@effect/ui-native": "catalog:",
+    "effect": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "vite": "^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
+  }
+}
