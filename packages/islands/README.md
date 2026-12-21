@@ -9,7 +9,8 @@ Native 0.88 and Effect 4.2.1.
 
 1. Add `@graft/islands` as a `workspace:*` dependency, with `@effect/ui-native`, `effect`, `react`,
    `react-native`, `react-native-gesture-handler`, `react-native-reanimated` and
-   `react-native-worklets`.
+   `react-native-worklets`, and `vite` 8 as a dev dependency: Effect UI's release builds pre-bundle the
+   app with it.
 2. Apply the `@effect/ui-native` patch. This workspace lists it under `patchedDependencies` in the
    root `package.json`, and Bun applies it on every install. An app outside the workspace copies
    `patches/@effect%2Fui-native@4.2.1.patch` and adds the same entry. The patch needs exactly

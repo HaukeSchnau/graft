@@ -1,5 +1,7 @@
 /**
- * Metro configuration for an Effect UI app with React islands.
+ * Metro configuration for an Effect UI app with React islands. It's plain
+ * JavaScript because Node loads Metro configs and won't strip types from
+ * files under node_modules.
  *
  * ```ts
  * // metro.config.ts
@@ -23,14 +25,7 @@ const external = [
 
 const prelude = Path.join(import.meta.dirname, "prelude.js");
 
-/**
- * `NativeMetro.withEffectUi`, with the island prelude run before every module
- * and React, Gesture Handler, Reanimated and Worklets added to `external`.
- */
-export const withIslands = <Config extends NativeMetro.MetroConfig>(
-  config: Config | Promise<Config>,
-  options?: NativeMetro.Options,
-): Promise<Config> =>
+export const withIslands = (config, options) =>
   NativeMetro.withEffectUi(
     Promise.resolve(config).then((resolved) => {
       const before = resolved.serializer?.getPolyfills;
@@ -39,14 +34,12 @@ export const withIslands = <Config extends NativeMetro.MetroConfig>(
         ...resolved,
         serializer: {
           ...resolved.serializer,
-          getPolyfills: (polyfill: { readonly platform: string | null }) => [
-            ...(before?.(polyfill) ?? []),
-            prelude,
-          ],
+          getPolyfills: (polyfill) => [...(before?.(polyfill) ?? []), prelude],
         },
       };
     }),
     { ...options, external: [...external, ...(options?.external ?? [])] },
   );
 
-export * as IslandsMetro from "./IslandsMetro.ts";
+// oxlint-disable-next-line schnau/module-shape -- this is the module's own self-export; the rule only recognizes .ts files
+export * as IslandsMetro from "./IslandsMetro.js";

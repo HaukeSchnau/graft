@@ -57,6 +57,8 @@ it("renders a React island inside an Effect UI tree, and frees it once React's u
         },
       },
       createElement(Text, null, `${props.label} ${layouts}`),
+      // A view with no native attributes, which React creates with null props.
+      createElement(View),
     );
   };
 
@@ -174,4 +176,13 @@ it("renders a React island inside an Effect UI tree, and frees it once React's u
   expect(await until(() => size() === 0)).toBe(true);
   expect(fabric.strays).toEqual([]);
   await Effect.runPromise(Scope.close(scope, Exit.void));
+});
+
+it("counts the tags React gives view transitions against Effect UI's", () => {
+  const graft = globalThis.__graft;
+  const createViewTransition = graft?.overrides.createViewTransitionInstance;
+  expect(createViewTransition).toBeDefined();
+
+  createViewTransition?.("card", (graft?.lowestEffectTag ?? 0) - 2);
+  expect(() => graft?.nextEffectTag()).toThrow(/view tags below 0x01000000/);
 });

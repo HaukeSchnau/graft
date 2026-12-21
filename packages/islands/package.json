@@ -9,6 +9,10 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./IslandsMetro": {
+      "types": "./src/IslandsMetro.d.ts",
+      "default": "./src/IslandsMetro.js"
+    },
     "./*": "./src/*.ts"
   },
   "devDependencies": {
@@ -28,6 +32,12 @@
     "@effect/ui-native": "catalog:",
     "effect": "catalog:",
     "react": "catalog:",
-    "react-native": "catalog:"
+    "react-native": "catalog:",
+    "vite": "^8.0.0"
+  },
+  "peerDependenciesMeta": {
+    "vite": {
+      "optional": true
+    }
   }
 }

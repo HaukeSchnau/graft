@@ -9,8 +9,10 @@
 
   // Loading C++ Native Animated looks up Fabric's binding through the global,
   // and fails while the proxy is there (NativeAnimatedNodesManagerProvider.cpp).
+  // Bridgeless apps expose native modules on nativeModuleProxy instead of __turboModuleProxy.
   var flags =
-    global.__turboModuleProxy && global.__turboModuleProxy("NativeReactNativeFeatureFlagsCxx");
+    (global.__turboModuleProxy && global.__turboModuleProxy("NativeReactNativeFeatureFlagsCxx")) ||
+    (global.nativeModuleProxy && global.nativeModuleProxy.NativeReactNativeFeatureFlagsCxx);
 
   if (flags && flags.cxxNativeAnimatedEnabled && flags.cxxNativeAnimatedEnabled()) {
     // oxlint-disable-next-line schnau/no-throwing-errors -- a polyfill has no caller to return a failure to

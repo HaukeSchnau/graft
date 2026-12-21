@@ -6,13 +6,17 @@ import { expect, it } from "vite-plus/test";
 
 const source = readFileSync(Path.join(import.meta.dirname, "../src/prelude.js"), "utf8");
 
-const run = (options: { readonly cxxNativeAnimated: boolean }) => {
+const run = (options: { readonly cxxNativeAnimated: boolean; readonly bridgeless?: boolean }) => {
+  const flags = { cxxNativeAnimatedEnabled: () => options.cxxNativeAnimated };
+
   const global = Vm.createContext({
     nativeFabricUIManager: { registerEventHandler: () => {} },
-    __turboModuleProxy: (name: string) =>
-      name === "NativeReactNativeFeatureFlagsCxx"
-        ? { cxxNativeAnimatedEnabled: () => options.cxxNativeAnimated }
-        : null,
+    ...(options.bridgeless === true
+      ? { nativeModuleProxy: { NativeReactNativeFeatureFlagsCxx: flags } }
+      : {
+          __turboModuleProxy: (name: string) =>
+            name === "NativeReactNativeFeatureFlagsCxx" ? flags : null,
+        }),
   });
 
   Vm.runInContext(source, global);
@@ -22,6 +26,12 @@ const run = (options: { readonly cxxNativeAnimated: boolean }) => {
 
 it("stops the app before any module loads when C++ Native Animated is on", () => {
   expect(() => run({ cxxNativeAnimated: true })).toThrow(
+    /cxxNativeAnimatedEnabled feature flag is on/,
+  );
+});
+
+it("stops a bridgeless app too, whose native modules sit on nativeModuleProxy", () => {
+  expect(() => run({ cxxNativeAnimated: true, bridgeless: true })).toThrow(
     /cxxNativeAnimatedEnabled feature flag is on/,
   );
 });

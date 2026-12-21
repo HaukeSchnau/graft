@@ -17,15 +17,21 @@ declare module "@effect/ui-native/NativeHost" {
 
 type Handler = Parameters<UIManager["registerEventHandler"]>[0];
 
+/** The UI manager, with the view-transition method React's renderer also calls. */
+interface FabricUIManager extends UIManager {
+  readonly createViewTransitionInstance?: (name: string, tag: number) => void;
+}
+
 /** What `prelude.js` leaves on the global. */
 interface Prelude {
-  readonly real: UIManager;
-  readonly ui: UIManager;
-  readonly overrides: Partial<UIManager>;
+  readonly real: FabricUIManager;
+  readonly ui: FabricUIManager;
+  readonly overrides: Partial<FabricUIManager>;
   readonly handlers: Array<Handler>;
   route: Handler | undefined;
   readonly lowestEffectTag: number;
   highestReactTag: number;
+  readonly nextEffectTag: () => number;
   readonly tagsExhausted: () => Error;
 }
 
@@ -131,22 +137,30 @@ const deliver = (node: NativeNode, nodes: ReadonlyArray<unknown>) => {
   node.host.commit();
 };
 
-const overrides: Partial<UIManager> = {
-  createNode: (tag, viewName, rootTag, props, handle) => {
-    if (!(handle instanceof NativeNode)) {
-      if (tag >= prelude.lowestEffectTag) {
-        // oxlint-disable-next-line schnau/no-throwing-errors -- React's renderer calls this and has no failure value to take
-        throw prelude.tagsExhausted();
-      }
+// React takes its tags for views and for view transitions from one counter.
+const claimReactTag = (tag: number) => {
+  if (tag >= prelude.lowestEffectTag) {
+    // oxlint-disable-next-line schnau/no-throwing-errors -- React's renderer calls this and has no failure value to take
+    throw prelude.tagsExhausted();
+  }
 
-      prelude.highestReactTag = tag;
-    }
+  prelude.highestReactTag = tag;
+};
+
+const overrides: Partial<FabricUIManager> = {
+  createViewTransitionInstance: (name, tag) => {
+    claimReactTag(tag);
+    real.createViewTransitionInstance?.(name, tag);
+  },
+  createNode: (tag, viewName, rootTag, props, handle) => {
+    if (!(handle instanceof NativeNode)) claimReactTag(tag);
 
     const surface = surfaceOf(rootTag);
     const node = createNode(tag, viewName, surface, props, handle);
 
     const slot =
-      "nativeID" in props && Predicate.isString(props.nativeID)
+      // React passes null props to a view with no native attributes.
+      Predicate.isObject(props) && "nativeID" in props && Predicate.isString(props.nativeID)
         ? unborn.get(props.nativeID)
         : undefined;
 
