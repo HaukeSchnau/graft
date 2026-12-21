@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Graft",
+    "slug": "graft",
+    "scheme": "graft",
+    "platforms": ["ios", "android"],
+    "plugins": ["./plugins/with-pointer-events.cjs", "expo-secure-store"],
+    "android": {
+      "package": "com.example.graft"
+    },
+    "ios": {
+      "bundleIdentifier": "com.example.graft"
+    }
+  }
+}

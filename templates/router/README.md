@@ -5,11 +5,11 @@ Expo Router owns the native stack. Each route mounts an Effect UI component thro
 
 ## Create an app
 
-From the repository root, use Bash, jq, tar, Bun, and Node.js. Choose a directory
+From the repository root, use Bash, Git, jq, tar, Bun, and Node.js. Choose a directory
 outside this workspace for the new app.
 
 ```sh
-bash scripts/pack-router.sh /tmp/graft-router.tgz
+bash scripts/pack-template.sh router /tmp/graft-router.tgz
 cd /tmp
 bunx create-expo-app GraftRouter --template /tmp/graft-router.tgz
 cd GraftRouter

@@ -2,6 +2,9 @@
 // trees on one Fabric surface. Each island renders into a made-up root tag, a
 // negative number native never sees; the shim creates its nodes on the real
 // surface and hands the child set its renderer commits to the other renderer.
+
+// oxlint-disable-next-line typescript/triple-slash-reference -- an ambient module has no exports to import, and an app that installs this package type-checks this file without the package tsconfig
+/// <reference path="./reactFabric.d.ts" />
 import { NativeNode } from "@effect/ui-native/NativeHost";
 import type { UIManager } from "@effect/ui-native/NativeHost";
 import * as Predicate from "effect/Predicate";
