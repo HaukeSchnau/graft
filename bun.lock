@@ -92,6 +92,35 @@
         "react": "catalog:",
       },
     },
+    "templates/effect": {
+      "name": "@graft/template-effect",
+      "version": "0.0.0",
+      "dependencies": {
+        "@effect/ui-native": "catalog:",
+        "@graft/expo": "workspace:*",
+        "@graft/islands": "workspace:*",
+        "effect": "catalog:",
+        "expo": "catalog:",
+        "expo-constants": "~58.0.16",
+        "expo-haptics": "catalog:",
+        "expo-linking": "catalog:",
+        "expo-secure-store": "catalog:",
+        "react": "catalog:",
+        "react-native": "catalog:",
+        "react-native-gesture-handler": "catalog:",
+        "react-native-reanimated": "catalog:",
+        "react-native-worklets": "catalog:",
+      },
+      "devDependencies": {
+        "@effect/platform-node": "^4.2.1",
+        "@effect/ui-devtools": "^4.2.1",
+        "@schnau/tsconfig": "^0.1.3",
+        "@types/node": "catalog:",
+        "@types/react": "catalog:",
+        "typescript": "~6.0.3",
+        "vite": "^8.4.4",
+      },
+    },
     "templates/router": {
       "name": "@graft/template-router",
       "version": "0.0.0",
@@ -123,6 +152,9 @@
   "trustedDependencies": [],
   "patchedDependencies": {
     "@effect/ui-native@4.2.1": "packages/islands/patches/@effect%2Fui-native@4.2.1.patch",
+  },
+  "overrides": {
+    "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
   },
   "catalog": {
     "@babel/core": "^7.29.20",
@@ -402,6 +434,8 @@
     "@graft/islands": ["@graft/islands@workspace:packages/islands"],
 
     "@graft/router": ["@graft/router@workspace:packages/router"],
+
+    "@graft/template-effect": ["@graft/template-effect@workspace:templates/effect"],
 
     "@graft/template-router": ["@graft/template-router@workspace:templates/router"],
 
