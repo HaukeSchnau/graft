@@ -1,0 +1,4 @@
+{
+  "extends": "@schnau/tsconfig/effect",
+  "include": ["vite.config.ts"]
+}

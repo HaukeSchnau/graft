@@ -5,6 +5,9 @@ instead of choosing one of them. Read [docs/design.html](docs/design.html) for t
 (compose, bridge, converge) and the plan, and [docs/mvp.md](docs/mvp.md) for the MVP: both app shapes, with
 Effect UI's own host plus React islands as the default and an Expo Router app as the fallback.
 
+The [Expo services package](packages/expo/README.md) provides secure storage, haptics, and deep links for both app shapes.
+The package includes an Effect UI sign-in example and tests that run without a device.
+
 This repository holds the P0 prototypes on the `prototype/p0` bookmark. They are throwaway code that
 answers two questions:
 
