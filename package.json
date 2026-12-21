@@ -34,7 +34,7 @@
   "scripts": {
     "prepare": "effect-tsgo patch --oxlint --tsrs --no-typescript",
     "check": "vp check",
-    "test": "vp test run"
+    "test": "bash scripts/test-pack-template.sh && vp test run"
   },
   "devDependencies": {
     "@effect/language-service": "^0.87.5",

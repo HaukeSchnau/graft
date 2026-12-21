@@ -5,7 +5,7 @@ the screen stack, and React renders only inside islands, here a Reanimated card.
 
 ## Create an app
 
-From the repository root, use Bash, jq, tar, Bun, and Node.js. Choose a directory outside this workspace
+From the repository root, use Bash, Git, jq, tar, Bun, and Node.js. Choose a directory outside this workspace
 for the new app.
 
 ```sh
