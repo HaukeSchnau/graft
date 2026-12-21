@@ -1,0 +1,23 @@
+{
+  "name": "@graft/router",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "devDependencies": {
+    "@types/react": "catalog:",
+    "effect": "catalog:",
+    "effect-ui-react": "catalog:",
+    "expo-router": "catalog:",
+    "react": "catalog:"
+  },
+  "peerDependencies": {
+    "effect": "catalog:",
+    "effect-ui-react": "catalog:",
+    "expo-router": "catalog:",
+    "react": "catalog:"
+  }
+}

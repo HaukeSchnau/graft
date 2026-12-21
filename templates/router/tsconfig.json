@@ -1,0 +1,17 @@
+{
+  "extends": ["@schnau/tsconfig/effect", "expo/tsconfig.base"],
+  "compilerOptions": {
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "diagnostics": false,
+        "namespaceImportPackages": ["effect"],
+        "allowedExperimentalApis": ["effect/ui", "@effect/ui-devtools"]
+      }
+    ],
+    "paths": {
+      "#/*": ["./src/*"]
+    }
+  },
+  "include": ["app", "src"]
+}

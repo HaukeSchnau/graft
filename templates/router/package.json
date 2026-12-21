@@ -1,0 +1,39 @@
+{
+  "name": "@graft/template-router",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "main": "expo-router/entry",
+  "imports": {
+    "#/*": "./src/*"
+  },
+  "scripts": {
+    "start": "expo start",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "devtools": "effect-ui-devtools"
+  },
+  "dependencies": {
+    "@graft/expo": "workspace:*",
+    "@graft/router": "workspace:*",
+    "effect": "catalog:",
+    "effect-ui-react": "catalog:",
+    "expo": "~58.1.4",
+    "expo-constants": "~58.0.16",
+    "expo-haptics": "catalog:",
+    "expo-linking": "catalog:",
+    "expo-router": "catalog:",
+    "expo-secure-store": "catalog:",
+    "react": "catalog:",
+    "react-native": "0.88.2",
+    "react-native-safe-area-context": "~5.11.1",
+    "react-native-screens": "~4.31.0"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "^4.2.1",
+    "@effect/ui-devtools": "^4.2.1",
+    "@schnau/tsconfig": "^0.1.3",
+    "@types/react": "catalog:",
+    "typescript": "~6.0.3"
+  }
+}
