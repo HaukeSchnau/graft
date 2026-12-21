@@ -9,7 +9,7 @@ From the repository root, use Bash, jq, tar, Bun, and Node.js. Choose a director
 outside this workspace for the new app.
 
 ```sh
-bash scripts/pack-router.sh /tmp/graft-router.tgz
+bash scripts/pack-template.sh router /tmp/graft-router.tgz
 cd /tmp
 bunx create-expo-app GraftRouter --template /tmp/graft-router.tgz
 cd GraftRouter
