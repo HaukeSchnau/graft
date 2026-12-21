@@ -1,0 +1,24 @@
+{
+  "name": "@graft/example-islands",
+  "version": "0.0.0",
+  "private": true,
+  "main": "src/main.ts",
+  "scripts": {
+    "android": "expo run:android --variant release"
+  },
+  "dependencies": {
+    "@effect/ui-native": "catalog:",
+    "@graft/islands": "workspace:*",
+    "effect": "catalog:",
+    "expo": "catalog:",
+    "react": "catalog:",
+    "react-native": "catalog:",
+    "react-native-gesture-handler": "catalog:",
+    "react-native-reanimated": "catalog:",
+    "react-native-worklets": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/react": "catalog:"
+  }
+}

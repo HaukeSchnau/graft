@@ -10,9 +10,16 @@ export default defineConfig({
     extends: [
       Preset.base({ ownPackages: ["@graft/"] }),
       Preset.effect(),
-      Preset.react({ files: ["templates/router/**", "packages/router/**", "packages/islands/**"] }),
+      Preset.react({
+        files: ["templates/router/**", "packages/router/**", "packages/islands/**", "examples/**"],
+      }),
       Preset.expo({
-        files: ["templates/router/**", "packages/router/**", "packages/islands/src/**"],
+        files: [
+          "templates/router/**",
+          "packages/router/**",
+          "packages/islands/src/**",
+          "examples/**",
+        ],
         routes: ["templates/router/app/**"],
       }),
     ],
@@ -33,6 +40,14 @@ export default defineConfig({
           "typescript/no-misused-spread": "off",
           "typescript/no-non-null-assertion": "off",
           "typescript/no-unsafe-type-assertion": "off",
+        },
+      },
+      {
+        // Expo config plugins copied from Effect's Expo example, kept as upstream wrote them.
+        files: ["examples/islands/plugins/*.cjs"],
+        rules: {
+          "anti-slop/require-readable-spacing": "off",
+          "schnau/no-throwing-errors": "off",
         },
       },
       {

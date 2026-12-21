@@ -4,7 +4,8 @@
   "workspaces": {
     "packages": [
       "packages/*",
-      "templates/*"
+      "templates/*",
+      "examples/*"
     ],
     "catalog": {
       "@babel/core": "^7.29.20",
@@ -16,13 +17,17 @@
       "@types/react": "~19.3.4",
       "effect": "^4.2.1",
       "effect-ui-react": "^0.5.1",
+      "expo": "~58.1.4",
       "expo-haptics": "~58.0.8",
       "expo-linking": "~58.0.17",
       "expo-router": "~58.1.1",
       "expo-secure-store": "~58.0.4",
       "flow-parser": "^0.340.0",
       "react": "19.3.0",
-      "react-native": "0.88.2"
+      "react-native": "0.88.2",
+      "react-native-gesture-handler": "~3.3.0",
+      "react-native-reanimated": "4.7.1",
+      "react-native-worklets": "0.13.3"
     }
   },
   "type": "module",

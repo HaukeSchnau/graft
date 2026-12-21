@@ -1,0 +1,16 @@
+{
+  "extends": ["@schnau/tsconfig/effect", "expo/tsconfig.base"],
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["node"],
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "diagnostics": false,
+        "namespaceImportPackages": ["effect"],
+        "allowedExperimentalApis": ["effect/ui", "@effect/ui-native"]
+      }
+    ]
+  },
+  "include": ["src", "metro.config.ts"]
+}
