@@ -1,0 +1,3 @@
+[install]
+minimumReleaseAge = 86400
+minimumReleaseAgeExcludes = ["@schnau/tsconfig", "@schnau/oxlint"]

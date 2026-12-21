@@ -1,0 +1,14 @@
+{
+  "extends": "@schnau/tsconfig/effect",
+  "compilerOptions": {
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "diagnostics": false,
+        "namespaceImportPackages": ["effect"],
+        "allowedExperimentalApis": ["effect/ui"]
+      }
+    ]
+  },
+  "include": ["src"]
+}
