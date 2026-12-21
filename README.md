@@ -8,6 +8,9 @@ Effect UI's own host plus React islands as the default and an Expo Router app as
 The [Expo services package](packages/expo/README.md) provides secure storage, haptics, and deep links for both app shapes.
 The package includes an Effect UI sign-in example and tests that run without a device.
 
+The [Expo Router template](templates/router/README.md) mounts Effect UI screens in a native stack.
+Create an app from a local archive, open a typed deep link, and inspect its messages over MCP.
+
 This repository holds the P0 prototypes on the `prototype/p0` bookmark. They are throwaway code that
 answers two questions:
 
