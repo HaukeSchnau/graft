@@ -69,7 +69,11 @@
         "effect": "catalog:",
         "react": "catalog:",
         "react-native": "catalog:",
+        "vite": "^8.0.0",
       },
+      "optionalPeers": [
+        "vite",
+      ],
     },
     "packages/router": {
       "name": "@graft/router",
