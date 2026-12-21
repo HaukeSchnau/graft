@@ -5,6 +5,12 @@ no React) and uses React islands for React libraries such as Reanimated. The fal
 whose screens are Effect UI components rendered by `effect-ui-react`. The P0 results that led here are in the
 README.
 
+## Status
+
+Milestones 1 to 4 are merged and met "Done when" on an Android 37 emulator and an iOS 27 simulator. Both
+templates shipped in the [v0.1.0 release](https://git.schnau.dev/schnau/graft/releases/tag/v0.1.0); CI is
+being set up.
+
 ## Done when
 
 On an Android emulator and an iOS simulator, for both shapes:

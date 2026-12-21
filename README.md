@@ -5,6 +5,22 @@ instead of choosing one of them. Read [docs/design.html](docs/design.html) for t
 (compose, bridge, converge) and the plan, and [docs/mvp.md](docs/mvp.md) for the MVP: both app shapes, with
 Effect UI's own host plus React islands as the default and an Expo Router app as the fallback.
 
+## Quick start
+
+Download a template from the [v0.1.0 release](https://git.schnau.dev/schnau/graft/releases/tag/v0.1.0) and
+create an app from it. `create-expo-app` takes a local archive, not a URL.
+
+```sh
+curl -LO https://git.schnau.dev/schnau/graft/releases/download/v0.1.0/graft-template-effect-0.1.0.tgz
+bunx create-expo-app my-app --template ./graft-template-effect-0.1.0.tgz
+```
+
+That's the default shape. For the Expo Router fallback, use `graft-template-router-0.1.0.tgz`. Each archive
+bundles the Graft packages it needs. The template's README says how to run it on a device and connect
+Effect UI's DevTools.
+
+## What's here
+
 The [Expo services package](packages/expo/README.md) provides secure storage, haptics, and deep links for both app shapes.
 The package includes an Effect UI sign-in example and tests that run without a device.
 
