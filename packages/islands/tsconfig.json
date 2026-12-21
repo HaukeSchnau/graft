@@ -1,0 +1,17 @@
+{
+  "extends": "@schnau/tsconfig/effect",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "types": ["node"],
+    "paths": { "#/*": ["./src/*"] },
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "diagnostics": false,
+        "namespaceImportPackages": ["effect"],
+        "allowedExperimentalApis": ["effect/ui", "@effect/ui-native"]
+      }
+    ]
+  },
+  "include": ["src", "test", "vite.config.ts"]
+}

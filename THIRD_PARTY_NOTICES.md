@@ -1,9 +1,9 @@
 # Third-party notices
 
-These files on the `prototype/p0` branch are copied from [Effect](https://github.com/Effect-TS/effect) at commit 85b93c0, some with changes:
+These files are copied from [Effect](https://github.com/Effect-TS/effect) at commit 85b93c0, some with changes:
 
-- `app/test/FakeFabric.ts`, from `packages/ui/native/test/utils/FakeFabric.ts`
-- `app/plugins/withPointerEvents.cjs` and `app/plugins/insertAfter.cjs`, from the Expo example of `@effect/ui-native`
+- `packages/islands/test/FakeFabric.ts`, from `packages/ui/native/test/utils/FakeFabric.ts` (also `app/test/FakeFabric.ts` on the `prototype/p0` branch)
+- `packages/islands/patches/@effect%2Fui-native@4.2.1.patch`, which holds lines of `@effect/ui-native` 4.2.1 around its changes
 
 They are under Effect's license:
 

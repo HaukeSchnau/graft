@@ -11,6 +11,9 @@ The package includes an Effect UI sign-in example and tests that run without a d
 The [Expo Router template](templates/router/README.md) mounts Effect UI screens in a native stack.
 Create an app from a local archive, open a typed deep link, and inspect its messages over MCP.
 
+The [islands package](packages/islands/README.md) renders React inside Effect UI and Effect UI inside React on
+one Fabric surface. It fixes three of the open risks below: view tags, closed islands, and C++ Native Animated.
+
 This repository holds the P0 prototypes on the `prototype/p0` bookmark. They are throwaway code that
 answers two questions:
 
