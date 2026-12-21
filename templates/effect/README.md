@@ -35,8 +35,8 @@ the Keychain.
 
 [Routes.ts](src/Routes.ts) declares the routes. The counter's `id` is a positive whole number, and the
 same schema types the counter's props. [App.ts](src/App.ts) draws the Router's history with the kit's
-`Stack` and its swipe-back, and pushes each deep link onto the history. [Island.ts](src/Island.ts) mounts
-a React tree with `ReactIsland`.
+`Stack` and its swipe-back, and keeps Home under linked screens. A sign-in link returns to the
+existing Home screen. [Island.ts](src/Island.ts) mounts a React tree with `ReactIsland`.
 
 ## Inspect messages
 

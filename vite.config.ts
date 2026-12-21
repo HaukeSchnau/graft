@@ -70,6 +70,6 @@ export default defineConfig({
   },
   test: {
     // Each package runs its tests with its own config, if it has one.
-    projects: ["packages/*"],
+    projects: ["packages/*", "templates/effect"],
   },
 });
