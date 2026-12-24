@@ -22,6 +22,9 @@ install through `patchedDependencies`, so install the app with Bun. Both command
 app without the Expo dev launcher. Keep the default simulator signing settings so SecureStore can access
 the Keychain.
 
+`bunx tsrs --noEmit` type-checks the app. The scripts set `EXPO_NO_TYPESCRIPT_SETUP`, because Expo
+otherwise starts only with the `typescript` package installed.
+
 ## Try the routes
 
 - Open `graft://row/17` and tap **Add one**. The counter should read 18. Swipe from the left edge on iOS or
