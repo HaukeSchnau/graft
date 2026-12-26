@@ -7,17 +7,18 @@ Effect UI's own host plus React islands as the default and an Expo Router app as
 
 ## Quick start
 
-Download a template from the [v0.1.0 release](https://git.schnau.dev/schnau/graft/releases/tag/v0.1.0) and
+Download a template from the [v0.1.0 release](https://tangled.schnau.dev/schnau.dev/graft/tags/v0.1.0) and
 create an app from it. `create-expo-app` takes a local archive, not a URL.
 
 ```sh
-curl -LO https://git.schnau.dev/schnau/graft/releases/download/v0.1.0/graft-template-effect-0.1.0.tgz
+curl -Lo graft-template-effect-0.1.0.tgz https://tangled.schnau.dev/schnau.dev/graft/artifacts/3n5l6lz7ce7bl
 bunx create-expo-app my-app --template ./graft-template-effect-0.1.0.tgz
 ```
 
-That's the default shape. For the Expo Router fallback, use `graft-template-router-0.1.0.tgz`. Each archive
-bundles the Graft packages it needs. The template's README says how to run it on a device and connect
-Effect UI's DevTools.
+That's the default shape. For the Expo Router fallback, use
+[`graft-template-router-0.1.0.tgz`](https://tangled.schnau.dev/schnau.dev/graft/artifacts/3n5l6mannntbl).
+Each archive bundles the Graft packages it needs. The template's README says how to run it on a device and
+connect Effect UI's DevTools.
 
 ## What's here
 
