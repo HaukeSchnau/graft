@@ -34,6 +34,6 @@
     "@effect/ui-devtools": "^4.2.1",
     "@schnau/tsconfig": "^0.1.3",
     "@types/react": "catalog:",
-    "tsrs": "7.1.0-rc.5"
+    "tsrs": "7.1.0"
   }
 }
