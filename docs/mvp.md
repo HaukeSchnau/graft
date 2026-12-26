@@ -8,7 +8,7 @@ README.
 ## Status
 
 Milestones 1 to 4 are merged and met "Done when" on an Android 37 emulator and an iOS 27 simulator. Both
-templates shipped in the [v0.1.0 release](https://git.schnau.dev/schnau/graft/releases/tag/v0.1.0), and CI
+templates shipped in the [v0.1.0 release](https://tangled.schnau.dev/schnau.dev/graft/tags/v0.1.0), and CI
 runs the checks and tests on every pull request and on main. The MVP is done.
 
 ## Done when
