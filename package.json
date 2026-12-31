@@ -38,7 +38,7 @@
   },
   "devDependencies": {
     "@effect/language-service": "^0.87.5",
-    "@effect/tsgo": "^0.80.0",
+    "@effect/tsgo": "^0.81.1",
     "@effect/vitest": "^4.2.1",
     "@schnau/oxlint": "^0.1.2",
     "@schnau/tsconfig": "^0.1.3",
